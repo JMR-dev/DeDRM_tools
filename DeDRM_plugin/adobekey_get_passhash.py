@@ -28,10 +28,7 @@ except ImportError:
 
 
 def unpad(data, padding=16):
-    if sys.version_info[0] == 2:
-        pad_len = ord(data[-1])
-    else:
-        pad_len = data[-1]
+    pad_len = data[-1]
 
     return data[:-pad_len]
 
@@ -60,10 +57,7 @@ def decrypt_passhash(passhash, fp):
 
 
 if iswindows:
-    try:
-        import winreg
-    except ImportError:
-        import _winreg as winreg
+    import winreg
 
     PRIVATE_LICENCE_KEY_PATH = r'Software\Adobe\Adept\Activation'
 

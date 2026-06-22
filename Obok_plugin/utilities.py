@@ -7,10 +7,7 @@ __docformat__ = 'restructuredtext en'
 
 
 import os, struct, time
-try:
-    from StringIO import StringIO
-except ImportError:
-    from io import StringIO
+from io import StringIO
 from traceback import print_exc
 
 from PyQt5.Qt import (Qt, QDialog, QPixmap, QIcon, QLabel, QHBoxLayout, QFont, QTableWidgetItem)

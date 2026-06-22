@@ -69,10 +69,7 @@ import getopt
 import re
 import traceback
 import time
-try: 
-    import html.entities as htmlentitydefs
-except:
-    import htmlentitydefs
+import html.entities as htmlentitydefs
 
 import json
 

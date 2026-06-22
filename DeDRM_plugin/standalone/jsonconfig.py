@@ -4,8 +4,6 @@
 # CLI interface for the DeDRM plugin (useable without Calibre, too)
 # Config implementation
 
-from __future__ import absolute_import, print_function
-
 # Taken from Calibre code - Copyright © 2008, Kovid Goyal kovid@kovidgoyal.net, GPLv3
 
 """

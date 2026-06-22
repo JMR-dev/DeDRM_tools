@@ -166,7 +166,6 @@
 # after all.
 #
 """Manage all Kobo books, either encrypted or DRM-free."""
-from __future__ import print_function
 
 __version__ = '10.0.9'
 __about__ =  "Obok v{0}\nCopyright © 2012-2023 Physisticated et al.".format(__version__)
@@ -192,10 +191,7 @@ except ImportError:
     from Crypto.Cipher import AES
 
 def unpad(data, padding=16):
-    if sys.version_info[0] == 2:
-        pad_len = ord(data[-1])
-    else:
-        pad_len = data[-1]
+    pad_len = data[-1]
 
     return data[:-pad_len]
 
@@ -224,8 +220,7 @@ class SafeUnbuffered:
         if self.encoding == None:
             self.encoding = "utf-8"
     def write(self, data):
-        if isinstance(data,str) or isinstance(data,unicode):
-            # str for Python3, unicode for Python2
+        if isinstance(data,str):
             data = data.encode(self.encoding,"replace")
         try:
             buffer = getattr(self.stream, 'buffer', self.stream)
@@ -305,24 +300,13 @@ class KoboLibrary(object):
 
             if (self.kobodir == u""):
                 if sys.platform.startswith('win'):
-                    try:
-                        import winreg
-                    except ImportError:
-                        import _winreg as winreg
+                    import winreg
                     if sys.getwindowsversion().major > 5:
                         if 'LOCALAPPDATA' in os.environ.keys():
-                            # Python 2.x does not return unicode env. Use Python 3.x
-                            if sys.version_info[0] == 2:
-                                self.kobodir = winreg.ExpandEnvironmentStrings(u"%LOCALAPPDATA%")
-                            else: 
-                                self.kobodir = winreg.ExpandEnvironmentStrings("%LOCALAPPDATA%")
+                            self.kobodir = winreg.ExpandEnvironmentStrings("%LOCALAPPDATA%")
                     if (self.kobodir == u""):
                         if 'USERPROFILE' in os.environ.keys():
-                            # Python 2.x does not return unicode env. Use Python 3.x
-                            if sys.version_info[0] == 2:
-                                self.kobodir = os.path.join(winreg.ExpandEnvironmentStrings(u"%USERPROFILE%"), "Local Settings", "Application Data")
-                            else: 
-                                self.kobodir = os.path.join(winreg.ExpandEnvironmentStrings("%USERPROFILE%"), "Local Settings", "Application Data")
+                            self.kobodir = os.path.join(winreg.ExpandEnvironmentStrings("%USERPROFILE%"), "Local Settings", "Application Data")
                     self.kobodir = os.path.join(self.kobodir, "Kobo", "Kobo Desktop Edition")
                 elif sys.platform.startswith('darwin'):
                     self.kobodir = os.path.join(os.environ['HOME'], "Library", "Application Support", "Kobo", "Kobo Desktop Edition")
