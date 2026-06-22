@@ -7,12 +7,10 @@
 # Released under the terms of the GNU General Public Licence, version 3
 # <http://www.gnu.org/licenses/>
 
-# Windows users: Before running this program, you must first install Python.
-#   We recommend ActiveState Python 2.7.X for Windows (x86) from
-#   http://www.activestate.com/activepython/downloads.
-#   You must also install PyCrypto from
-#   http://www.voidspace.org.uk/python/modules.shtml#pycrypto
-#   (make certain to install the version for Python 2.7).
+# Windows users: Before running this program, you must first install Python 3.
+#   You must also install the maintained pycryptodomex package
+#   (https://pypi.org/project/pycryptodomex/) via "pip install pycryptodomex".
+#   The old PyCrypto library is abandoned and is no longer required.
 #   Then save this script file as ignoblekeygen.pyw and double-click on it to run it.
 #
 # Mac OS X users: Save this script file as ignoblekeygen.pyw.  You can run this
