@@ -13,9 +13,15 @@ import dedrm_test_utils as U
 try:
     erdr2pml = U.load("erdr2pml", package="dedrm")
     _skip_reason = None
-except Exception as exc:  # pragma: no cover - depends on interpreter / deps
-    erdr2pml = None
-    _skip_reason = "erdr2pml not importable: {0}".format(exc)
+except ImportError as exc:  # pragma: no cover - depends on interpreter / deps
+    # Only tolerate the specific "no cgi backport" case (Python 3.13+ without
+    # legacy-cgi). Any other import error means the module is genuinely broken
+    # and must fail loudly rather than silently skip.
+    if getattr(exc, "name", None) == "cgi":
+        erdr2pml = None
+        _skip_reason = "erdr2pml needs the 'cgi' module (install legacy-cgi on Python 3.13+)"
+    else:
+        raise
 
 pytestmark = pytest.mark.skipif(erdr2pml is None, reason=_skip_reason or "")
 

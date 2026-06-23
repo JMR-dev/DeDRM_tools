@@ -16,7 +16,7 @@ def test_pc1_roundtrip():
 
 
 def test_pc1_rejects_bad_key_length():
-    with pytest.raises(Exception):
+    with pytest.raises(Exception, match="Bad key length"):
         md.PC1(b"\x00" * 8, b"data............", decryption=False)
 
 

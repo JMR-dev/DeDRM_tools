@@ -6,7 +6,10 @@ import pytest
 
 import dedrm_test_utils as U
 
-alf = U.load("alfcrypto")
+# Load via the `dedrm` package so we exercise the same module object that
+# topazextract/mobidedrm import through `from .alfcrypto import ...`, rather
+# than a second top-level copy.
+alf = U.load("alfcrypto", package="dedrm")
 
 
 def test_pc1_roundtrip():
@@ -18,7 +21,8 @@ def test_pc1_roundtrip():
 
 
 def test_pc1_rejects_bad_key_length():
-    with pytest.raises(Exception):
+    # Pin the specific guard, not just "some exception".
+    with pytest.raises(Exception, match="Bad key length"):
         alf.Pukall_Cipher().PC1(b"\x00" * 8, b"data............", decryption=False)
 
 
@@ -42,8 +46,21 @@ def test_topaz_cipher_roundtrip():
     assert recovered == plaintext
 
 
-def test_topaz_ctx_init_is_deterministic():
-    assert alf.Topaz_Cipher().ctx_init(b"abc") == alf.Topaz_Cipher().ctx_init(b"abc")
+def test_topaz_ctx_init_golden():
+    # Independent golden vector pins the key-schedule math; a bare determinism
+    # check (ctx_init(x) == ctx_init(x)) would pass for any implementation.
+    assert alf.Topaz_Cipher().ctx_init(b"abc") == [426181496, 3966955212]
+
+
+def test_topaz_decrypt_golden():
+    # Golden oracle independent of the test's own inverse helper: a fixed
+    # ciphertext + key must always decrypt to exactly these bytes. This catches
+    # a systematic state-update bug that the round-trip test cannot.
+    ctx = alf.Topaz_Cipher().ctx_init(b"topaz-key")
+    out = alf.Topaz_Cipher().decrypt(bytes(range(32)), list(ctx)).encode("latin-1")
+    assert out == bytes.fromhex(
+        "e64653fbb4c4ad06981b51a0e53cd17ad9c7bc72932626ed35b935791f4fd769"
+    )
 
 
 def test_pbkdf2_matches_hashlib():

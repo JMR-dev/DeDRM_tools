@@ -41,11 +41,16 @@ def test_extractfiles_strips_path_traversal(tmp_path):
 
     book.extractFiles()
 
-    # The traversal sequence was stripped: nothing was written above outdir.
+    # Primary oracle (independent of traversal depth): with the fix, basename()
+    # strips every "../" so the record always lands INSIDE outdir. The pre-fix
+    # code did os.path.join(outdir, "../../evil0000.dat"), writing OUTSIDE outdir,
+    # so this assertion fails without the fix no matter how deep tmp_path nests.
+    assert (outdir / "evil0000.dat").read_bytes() == b"PWNED"
+    # outdir contains exactly that one sanitised file, nothing unexpected.
+    assert sorted(p.name for p in outdir.iterdir()) == ["evil0000.dat"]
+    # Defense in depth: nothing escaped to the dirs the "../../" payload targets.
     assert not (tmp_path / "evil0000.dat").exists()
     assert not (tmp_path.parent / "evil0000.dat").exists()
-    # The (sanitised) write landed safely inside outdir.
-    assert (outdir / "evil0000.dat").read_bytes() == b"PWNED"
 
 
 def test_extractfiles_writes_normal_record(tmp_path):
