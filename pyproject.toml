@@ -30,6 +30,11 @@ pycryptodomex = ">=3.20"
 # epubfontdecrypt, epubwatermark, ignoblekey*).
 lxml = ">=5.0"
 
+# erdr2pml (eReader/.pdb support) imports the stdlib `cgi` module, which was
+# removed in Python 3.13. This backport restores it so eReader decryption keeps
+# working at runtime; only installed on 3.13+ where the stdlib module is gone.
+legacy-cgi = { version = ">=2.6", python = ">=3.13" }
+
 # SQLite access for Nook (Barnes & Noble) Windows Store key extraction is only
 # needed by DeDRM_plugin/ignoblekeyWindowsStore.py. Kept in an optional group so
 # the base environment installs cleanly on platforms where it is not required.
@@ -41,9 +46,6 @@ apsw = ">=3.46"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"
-# Backport of the stdlib `cgi` module (removed in Python 3.13) so erdr2pml and
-# other modules that still import it can be loaded and tested.
-legacy-cgi = ">=2.6"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
