@@ -3,8 +3,6 @@
 
 #@@CALIBRE_COMPAT_CODE@@
 
-import sys
-
 __license__ = 'GPL v3'
 
 def uStrCmp (s1, s2, caseless=False):
@@ -29,8 +27,7 @@ class SafeUnbuffered:
         if self.encoding == None:
             self.encoding = "utf-8"
     def write(self, data):
-        if isinstance(data,str) or isinstance(data,unicode):
-            # str for Python3, unicode for Python2
+        if isinstance(data,str):
             data = data.encode(self.encoding,"replace")
         try:
             buffer = getattr(self.stream, 'buffer', self.stream)

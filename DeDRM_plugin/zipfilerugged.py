@@ -676,8 +676,7 @@ class ZipFile:
         self.comment = b''
 
         # Check if we were passed a file-like object
-        # "str" is python3, "unicode" is python2
-        if isinstance(file, str) or isinstance(file, unicode):
+        if isinstance(file, str):
             self._filePassed = 0
             self.filename = file
             modeDict = {'r' : 'rb', 'w': 'wb', 'a' : 'r+b'}

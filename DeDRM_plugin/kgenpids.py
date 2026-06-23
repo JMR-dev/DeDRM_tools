@@ -14,7 +14,6 @@ __version__ = '3.0'
 #  3.0   - Python 3 for calibre 5.0
 
 
-import sys
 import os, csv
 import binascii
 import zlib
@@ -69,7 +68,7 @@ def encodeHash(data,map):
 
 # Decode the string in data with the characters in map. Returns the decoded bytes
 def decode(data,map):
-    result = ''
+    result = b''
     for i in range (0,len(data)-1,2):
         high = map.find(data[i])
         low = map.find(data[i+1])
