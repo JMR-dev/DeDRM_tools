@@ -38,3 +38,9 @@ optional = true
 
 [tool.poetry.group.nook.dependencies]
 apsw = ">=3.46"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
