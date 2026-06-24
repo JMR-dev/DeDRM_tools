@@ -47,7 +47,7 @@ from base64 import b64decode
 #@@CALIBRE_COMPAT_CODE@@
 
 
-from .utilities import SafeUnbuffered
+from .utilities import SafeUnbuffered, unpad
 from .argv_utils import unicode_argv
 
 
@@ -74,11 +74,6 @@ if iswindows:
         from Cryptodome.Cipher import AES
     except ImportError:
         from Crypto.Cipher import AES
-
-    def unpad(data, padding=16):
-        pad_len = data[-1]
-
-        return data[:-pad_len]
 
     DEVICE_KEY_PATH = r'Software\Adobe\Adept\Device'
     PRIVATE_LICENCE_KEY_PATH = r'Software\Adobe\Adept\Activation'

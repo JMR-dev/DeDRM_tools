@@ -24,7 +24,7 @@ from struct import pack
 from struct import unpack
 
 from .alfcrypto import Topaz_Cipher
-from .utilities import SafeUnbuffered
+from .utilities import SafeUnbuffered, safe_join
 
 from .argv_utils import unicode_argv
 
@@ -358,15 +358,9 @@ class TopazBook:
                     if name == b'glyphs':
                         destdir =  os.path.join(outdir,"glyphs")
                     # The record name is read verbatim from the (untrusted) book
-                    # file, so strip any directory components to stop a crafted
-                    # name (e.g. "../../foo") from writing outside of destdir.
-                    fname = os.path.basename(fname)
-                    outputFile = os.path.join(destdir,fname)
-                    # Defense in depth: never let the resolved path escape destdir.
-                    real_out = os.path.abspath(outputFile)
-                    real_dir = os.path.abspath(destdir)
-                    if not (real_out == real_dir or real_out.startswith(real_dir + os.sep)):
-                        raise DrmException("Invalid book record name: {0}".format(repr(name)))
+                    # file; safe_join strips any directory components and refuses
+                    # a name that would escape destdir (e.g. "../../foo").
+                    outputFile = safe_join(destdir, fname)
                     print(".", end=' ')
                     record = self.getBookPayloadRecord(name,index)
                     if isinstance(record, str):

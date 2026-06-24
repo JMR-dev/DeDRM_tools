@@ -15,11 +15,19 @@ __version__ = '3.0'
 
 
 import os, csv
-import binascii
-import zlib
 import re
 from struct import pack, unpack, unpack_from
 import traceback
+
+#@@CALIBRE_COMPAT_CODE@@
+
+try:
+    from .utilities import checksumPid, pidFromSerial
+except ImportError:
+    # kgenpids is also imported as a top-level module (``import kgenpids`` from
+    # topazextract / k4mobidedrm), so fall back to an absolute import when there
+    # is no package context.
+    from utilities import checksumPid, pidFromSerial
 
 class DrmException(Exception):
     pass
@@ -140,40 +148,6 @@ def generateDevicePID(table,dsn,nbRoll):
         index = ((((pid[counter] >>5) & 3) ^ pid[counter]) & 0x1f) + (pid[counter] >> 7)
         pidAscii += bytes(bytearray([charMap4[index]]))
     return pidAscii
-
-def crc32(s):
-    return (~binascii.crc32(s,-1))&0xFFFFFFFF
-
-# convert from 8 digit PID to 10 digit PID with checksum
-def checksumPid(s):
-    global charMap4
-    crc = crc32(s)
-    crc = crc ^ (crc >> 16)
-    res = s
-    l = len(charMap4)
-    for i in (0,1):
-        b = crc & 0xff
-        pos = (b // l) ^ (b % l)
-        res += bytes(bytearray([charMap4[pos%l]]))
-        crc >>= 8
-    return res
-
-
-# old kindle serial number to fixed pid
-def pidFromSerial(s, l):
-    global charMap4
-    crc = crc32(s)
-    arr1 = [0]*l
-    for i in range(len(s)):
-        arr1[i%l] ^= s[i]
-    crc_bytes = [crc >> 24 & 0xff, crc >> 16 & 0xff, crc >> 8 & 0xff, crc & 0xff]
-    for i in range(l):
-        arr1[i] ^= crc_bytes[i&3]
-    pid = b""
-    for i in range(l):
-        b = arr1[i] & 0xff
-        pid += bytes(bytearray([charMap4[(b >> 7) + ((b >> 5 & 3) ^ (b & 0x1f))]]))
-    return pid
 
 
 # Parse the EXTH header records and use the Kindle serial number to calculate the book pid.

@@ -14,48 +14,11 @@
 
 
 import sys
-import binascii
 
 #@@CALIBRE_COMPAT_CODE@@
 
-from .utilities import SafeUnbuffered
+from .utilities import SafeUnbuffered, checksumPid, pidFromSerial
 from .argv_utils import unicode_argv
-
-letters = b'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789'
-
-def crc32(s):
-    return (~binascii.crc32(s,-1))&0xFFFFFFFF
-
-def checksumPid(s):
-    crc = crc32(s)
-    crc = crc ^ (crc >> 16)
-    res = s
-    l = len(letters)
-    for i in (0,1):
-        b = crc & 0xff
-        pos = (b // l) ^ (b % l)
-        res += bytes(bytearray([letters[pos%l]]))
-        crc >>= 8
-
-    return res
-
-def pidFromSerial(s, l):
-    crc = crc32(s)
-
-    arr1 = [0]*l
-    for i in range(len(s)):
-        arr1[i%l] ^= s[i]
-
-    crc_bytes = [crc >> 24 & 0xff, crc >> 16 & 0xff, crc >> 8 & 0xff, crc & 0xff]
-    for i in range(l):
-        arr1[i] ^= crc_bytes[i&3]
-
-    pid = b""
-    for i in range(l):
-        b = arr1[i] & 0xff
-        pid+=bytes(bytearray([letters[(b >> 7) + ((b >> 5 & 3) ^ (b & 0x1f))]]))
-
-    return pid
 
 def cli_main():
     print("Mobipocket PID calculator for Amazon Kindle. Copyright © 2007, 2009 Igor Skochinsky")

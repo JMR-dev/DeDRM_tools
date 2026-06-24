@@ -78,14 +78,13 @@ __version__ = "1.1"
 import sys
 import os
 import struct
-import binascii
 
 
 #@@CALIBRE_COMPAT_CODE@@
 
 
 from .alfcrypto import Pukall_Cipher
-from .utilities import SafeUnbuffered
+from .utilities import SafeUnbuffered, checksumPid
 from .argv_utils import unicode_argv
 
 
@@ -104,27 +103,6 @@ def PC1(key, src, decryption=True):
         return Pukall_Cipher().PC1(key,src,decryption)
     except: 
         raise
-
-letters = b'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789'
-
-def crc32(s):
-    return (~binascii.crc32(s,-1))&0xFFFFFFFF
-
-def checksumPid(s):
-
-    s = s.encode()
-
-
-    crc = crc32(s)
-    crc = crc ^ (crc >> 16)
-    res = s
-    l = len(letters)
-    for i in (0,1):
-        b = crc & 0xff
-        pos = (b // l) ^ (b % l)
-        res += bytes(bytearray([letters[pos%l]]))
-        crc >>= 8
-    return res.decode()
 
 # expects bytearray
 def getSizeOfTrailingDataEntries(ptr, size, flags):
