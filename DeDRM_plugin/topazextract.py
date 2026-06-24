@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-from __future__ import print_function
 
 # topazextract.py
 # Mostly written by some_updates based on code from many others
@@ -25,7 +24,7 @@ from struct import pack
 from struct import unpack
 
 from .alfcrypto import Topaz_Cipher
-from .utilities import SafeUnbuffered
+from .utilities import SafeUnbuffered, safe_join
 
 from .argv_utils import unicode_argv
 
@@ -358,7 +357,10 @@ class TopazBook:
                         destdir =  os.path.join(outdir,"page")
                     if name == b'glyphs':
                         destdir =  os.path.join(outdir,"glyphs")
-                    outputFile = os.path.join(destdir,fname)
+                    # The record name is read verbatim from the (untrusted) book
+                    # file; safe_join strips any directory components and refuses
+                    # a name that would escape destdir (e.g. "../../foo").
+                    outputFile = safe_join(destdir, fname)
                     print(".", end=' ')
                     record = self.getBookPayloadRecord(name,index)
                     if isinstance(record, str):

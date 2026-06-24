@@ -16,8 +16,6 @@
 Decrypts / deobfuscates font files in EPUB files
 """
 
-from __future__ import print_function
-
 __license__ = 'GPL v3'
 __version__ = "2"
 
@@ -136,12 +134,7 @@ class Decryptor(object):
             return data
 
     def deobfuscate_single_data(self, key, data):
-        try: 
-            msg = bytes([c^k for c,k in zip(data, itertools.cycle(key))])
-        except TypeError:
-            # Python 2
-            msg = ''.join(chr(ord(c)^ord(k)) for c,k in itertools.izip(data, itertools.cycle(key)))
-        return msg
+        return bytes([c^k for c,k in zip(data, itertools.cycle(key))])
 
 
 

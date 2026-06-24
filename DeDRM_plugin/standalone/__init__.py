@@ -3,8 +3,6 @@
 
 # CLI interface for the DeDRM plugin (useable without Calibre, too)
 
-from __future__ import absolute_import, print_function
-
 # Copyright © 2021 NoDRM
 
 """

@@ -62,17 +62,9 @@ except ImportError:
     from Crypto.PublicKey import RSA
 
 
-def unpad(data, padding=16):
-    if sys.version_info[0] == 2:
-        pad_len = ord(data[-1])
-    else:
-        pad_len = data[-1]
-
-    return data[:-pad_len]
-
 #@@CALIBRE_COMPAT_CODE@@
 
-from .utilities import SafeUnbuffered
+from .utilities import SafeUnbuffered, unpad
 from .argv_utils import unicode_argv
 
 

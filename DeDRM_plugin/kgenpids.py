@@ -14,13 +14,20 @@ __version__ = '3.0'
 #  3.0   - Python 3 for calibre 5.0
 
 
-import sys
 import os, csv
-import binascii
-import zlib
 import re
 from struct import pack, unpack, unpack_from
 import traceback
+
+#@@CALIBRE_COMPAT_CODE@@
+
+try:
+    from .utilities import checksumPid, pidFromSerial
+except ImportError:
+    # kgenpids is also imported as a top-level module (``import kgenpids`` from
+    # topazextract / k4mobidedrm), so fall back to an absolute import when there
+    # is no package context.
+    from utilities import checksumPid, pidFromSerial
 
 class DrmException(Exception):
     pass
@@ -53,10 +60,7 @@ def SHA1(message):
 def encode(data, map):
     result = b''
     for char in data:
-        if sys.version_info[0] == 2:
-            value = ord(char)
-        else:
-            value = char
+        value = char
 
         Q = (value ^ 0x80) // len(map)
         R = value % len(map)
@@ -72,7 +76,7 @@ def encodeHash(data,map):
 
 # Decode the string in data with the characters in map. Returns the decoded bytes
 def decode(data,map):
-    result = ''
+    result = b''
     for i in range (0,len(data)-1,2):
         high = map.find(data[i])
         low = map.find(data[i+1])
@@ -90,11 +94,9 @@ def decode(data,map):
 def getTwoBitsFromBitField(bitField,offset):
     byteNumber = offset // 4
     bitPosition = 6 - 2*(offset % 4)
-    if sys.version_info[0] == 2:
-        return ord(bitField[byteNumber]) >> bitPosition & 3
-    else:
-        return bitField[byteNumber] >> bitPosition & 3
-    
+    return bitField[byteNumber] >> bitPosition & 3
+
+
 # Returns the six bits at offset from a bit field
 def getSixBitsFromBitField(bitField,offset):
     offset *= 3
@@ -147,52 +149,11 @@ def generateDevicePID(table,dsn,nbRoll):
         pidAscii += bytes(bytearray([charMap4[index]]))
     return pidAscii
 
-def crc32(s):
-    return (~binascii.crc32(s,-1))&0xFFFFFFFF
-
-# convert from 8 digit PID to 10 digit PID with checksum
-def checksumPid(s):
-    global charMap4
-    crc = crc32(s)
-    crc = crc ^ (crc >> 16)
-    res = s
-    l = len(charMap4)
-    for i in (0,1):
-        b = crc & 0xff
-        pos = (b // l) ^ (b % l)
-        res += bytes(bytearray([charMap4[pos%l]]))
-        crc >>= 8
-    return res
-
-
-# old kindle serial number to fixed pid
-def pidFromSerial(s, l):
-    global charMap4
-    crc = crc32(s)
-    arr1 = [0]*l
-    for i in range(len(s)):
-        if sys.version_info[0] == 2:
-            arr1[i%l] ^= ord(s[i])
-        else: 
-            arr1[i%l] ^= s[i]
-    crc_bytes = [crc >> 24 & 0xff, crc >> 16 & 0xff, crc >> 8 & 0xff, crc & 0xff]
-    for i in range(l):
-        arr1[i] ^= crc_bytes[i&3]
-    pid = b""
-    for i in range(l):
-        b = arr1[i] & 0xff
-        pid += bytes(bytearray([charMap4[(b >> 7) + ((b >> 5 & 3) ^ (b & 0x1f))]]))
-    return pid
-
 
 # Parse the EXTH header records and use the Kindle serial number to calculate the book pid.
 def getKindlePids(rec209, token, serialnum):
     if isinstance(serialnum,str):
         serialnum = serialnum.encode('utf-8')
-
-    if sys.version_info[0] == 2:
-        if isinstance(serialnum,unicode):
-            serialnum = serialnum.encode('utf-8')
 
     if rec209 is None:
         return [serialnum]
