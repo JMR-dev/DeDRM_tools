@@ -33,7 +33,3 @@ def test_pid_encryption_table_is_crc32_table():
 def test_generate_device_pid_known_vector():
     table = kg.generatePidEncryptionTable()
     assert kg.generateDevicePID(table, b"\x12\x34\x56\x78", 4) == b"22I8IQVF"
-
-
-def test_crc32_known_vector():
-    assert kg.crc32(b"test") == 4181434640

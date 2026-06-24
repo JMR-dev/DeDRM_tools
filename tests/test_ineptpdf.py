@@ -14,5 +14,5 @@ def test_nunpack_lengths():
     assert pdf.nunpack(b"\x01\x00\x00\x00") == 16777216
 
 
-def test_unpad_removes_pkcs7_padding():
+def test_unpad_strips_trailing_pad_length():
     assert pdf.unpad(b"hello\x03\x03\x03") == b"hello"

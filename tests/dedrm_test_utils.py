@@ -4,14 +4,16 @@ The DeDRM and Obok plugins normally run inside calibre's bundled Python and use
 intra-package (``from .x import y``) imports. To unit-test the pure logic we:
 
   * put the plugin source directories on ``sys.path`` (for absolute imports such
-    as ``import kgenpids`` / ``import aescbc``);
+    as ``import kgenpids`` / ``import alfcrypto``);
   * provide a minimal ``calibre`` stub for the few modules that import it;
   * register a synthetic ``dedrm`` package whose ``__path__`` points at the
     DeDRM_plugin directory, so modules that use relative imports resolve without
     executing the real (calibre-dependent) ``__init__.py``.
 
-Modules with no relative imports (alfcrypto, kgenpids, argv_utils, aescbc, obok)
-are loaded top-level; modules with ``from .`` imports are loaded as ``dedrm.X``.
+Modules with no relative imports (alfcrypto, argv_utils, obok) are loaded
+top-level; modules with ``from .`` imports are loaded as ``dedrm.X``. kgenpids
+is a hybrid: it is imported absolutely by other worker modules, so it falls back
+to an absolute ``from utilities import ...`` and is still loaded top-level here.
 """
 
 import importlib

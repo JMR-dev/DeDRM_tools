@@ -30,5 +30,9 @@ def test_trailing_data_entries():
     assert md.getSizeOfTrailingDataEntries(b"ABCDE", 5, 1) == 2
 
 
-def test_crc32_known_vector():
-    assert md.crc32(b"test") == 4181434640
+def test_checksum_pid_str_contract():
+    # mobidedrm's call sites pass and expect ``str``; the shared helper must
+    # preserve that (unlike the bytes contract used by kgenpids/kindlepid).
+    out = md.checksumPid("12345678")
+    assert out == "12345678EL"
+    assert isinstance(out, str)

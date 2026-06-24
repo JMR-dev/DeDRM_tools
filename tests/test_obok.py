@@ -7,12 +7,23 @@ import dedrm_test_utils as U
 obok = U.load("obok")
 
 
-def test_unpad_removes_pkcs7_padding():
+def test_unpad_strips_trailing_pad_length():
+    # obok.unpad trusts the final byte as the pad length; it is not a validating
+    # PKCS#7 implementation, so the name reflects what it actually does.
     assert obok.unpad(b"data\x04\x04\x04\x04") == b"data"
 
 
-def test_kobo_hash_keys_present():
-    assert obok.KOBO_HASH_KEYS == ["88b3a2e13", "XzUhGYdFp", "NoCanLook", "QJhwzAtXL"]
+def test_kobo_hash_keys_are_stable_ascii_salts():
+    # These four salts are baked into Kobo's userkey derivation
+    # (sha256(hash + macaddr) -> deviceid). Pinning the exact values is
+    # intentional: a silent typo here would break decryption for every user, so
+    # we want a hard regression guard rather than only a shape check.
+    keys = obok.KOBO_HASH_KEYS
+    assert keys == ["88b3a2e13", "XzUhGYdFp", "NoCanLook", "QJhwzAtXL"]
+    # The derivation feeds each salt to ``.encode('ascii')``; pin that contract.
+    for k in keys:
+        assert isinstance(k, str) and k
+        k.encode("ascii")
 
 
 class _FakeStream:
