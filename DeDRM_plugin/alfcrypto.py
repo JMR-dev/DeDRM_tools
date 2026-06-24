@@ -11,7 +11,6 @@
 import hmac
 from struct import pack
 import hashlib
-import aescbc
 
 class Pukall_Cipher(object):
     def __init__(self):
@@ -81,23 +80,6 @@ class Topaz_Cipher(object):
             ctx1 = (((ctx1 >> 2) * (ctx1 >> 7)) &0xFFFFFFFF) ^((m * m * 0x0F902007) &0xFFFFFFFF)
             plainText += chr(m)
         return plainText
-
-class AES_CBC(object):
-    def __init__(self):
-        self._key = None
-        self._iv = None
-        self.aes = None
-
-    def set_decrypt_key(self, userkey, iv):
-        self._key = userkey
-        self._iv = iv
-        self.aes = aescbc.AES_CBC(userkey, aescbc.noPadding(), len(userkey))
-
-    def decrypt(self, data):
-        iv = self._iv
-        cleartext = self.aes.decrypt(iv + data)
-        return cleartext
-
 
 class KeyIVGen(object):
     # this only exists in openssl so we will use pure python implementation instead
